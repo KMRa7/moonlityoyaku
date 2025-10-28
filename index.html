@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>予約フォーム</title>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    /* 右端ナビ（元コード踏襲） */
+    .side-nav{position:fixed;right:-5px;top:80%;transform:translateY(-50%) translateX(13px);background:#13ca5e;display:flex;flex-direction:column;align-items:center;padding:4px;border-radius:10px 0 0 10px;z-index:1000;width:35px}
+    .side-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:10px;margin:5px 0;padding:5px;transition:background .3s,transform .2s;border-radius:5px;width:30px;height:30px;text-align:center}
+    .side-nav a:active{transform:scale(1.0)}
+    .side-nav a span{font-size:24px;position:absolute;left:0;top:13px}
+    @media (max-width:600px){.side-nav{right:2px;width:30px}.side-nav a{width:28px;height:28px}.side-nav a i{font-size:12px}}
+
+    /* ベース（元コード踏襲） */
+    body{font-family:'Poppins',sans-serif;background:#e7e7e7;display:flex;justify-content:center;align-items:flex-start;height:100vh;margin:0;padding-top:5px;overflow-x:hidden}
+    .container{background:#fdfdfd;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1);width:90%;max-width:500px;padding:25px;box-sizing:border-box;margin:0 auto}
+    h1{background:linear-gradient(135deg,#13ca5e,#0fa958);color:#fff;padding:20px;border-radius:0 15px 0 45px;text-align:center;display:block;margin:-20px -15px 20px -15px;font-size:26px;font-weight:600;box-shadow:inset 0 -5px 10px rgba(0,0,0,.05);position:relative;overflow:hidden}
+
+    .label{display:block;margin-bottom:10px;padding:3px;font-weight:600;background:#13ca5e;color:#fff;border-radius:6px;font-size:18px;text-align:center;position:relative;overflow:hidden}
+    .label .required{background:#ff0f0f;color:#fff;font-size:.6em;border-radius:3px;padding:0 5px;margin-left:6px}
+    .subtle{font-size:12px;color:#555;margin:6px 2px 0}
+
+    input[type="text"],input[type="tel"],input[type="date"]{width:100%;padding:12px;margin:10px 0 14px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-size:16px;transition:all .3s}
+    input:focus{border-color:#13ca5e;outline:none;box-shadow:0 0 8px rgba(0,123,255,.2)}
+
+    /* 選択ボタン（単一選択グループ） */
+    .choices{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+    .choices button{flex:1 1 calc(50% - 10px);min-width:140px;padding:12px;border:1px solid #ccc;border-radius:6px;background:#f7f7f7;cursor:pointer;text-align:center}
+    .choices button.active{background:#444;color:#fff;border-color:#444}
+
+    /* 希望日時ブロック */
+    .dt-block{border:1px dashed #d9dee5;border-radius:10px;padding:12px;margin:10px 0}
+    .dt-title{font-weight:700;font-size:14px}
+    .time-buttons{display:flex;gap:10px;margin-top:6px}
+    .time-buttons button{flex:1;padding:12px;border:1px solid #ccc;border-radius:6px;background:#fff}
+    .time-buttons button.active{background:#444;color:#fff;border-color:#444}
+
+    textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-size:15px;min-height:96px}
+
+    .submit-button{width:100%;padding:15px;border:none;border-radius:6px;background:#dc3545;color:#fff;font-size:18px;cursor:pointer;margin-top:16px}
+    .submit-button:hover{background:#c82333}
+  </style>
+</head>
+<body>
+  <!-- 右側の追従ナビ -->
+  <div class="side-nav"><a href="#section-message" title="一番下へ"><span>⇩</span><i class="fas fa-comment"></i></a></div>
+
+  <div class="container">
+    <h1>moonlit<br>予約フォーム</h1>
+
+    <!-- ① お名前 -->
+    <div class="label">① お名前<span class="required">必須</span></div>
+    <input type="text" id="name" placeholder="例）山田 花子" oninput="saveInput('name')" autocomplete="name"/>
+
+    <!-- ② お電話番号 -->
+    <div class="label">② お電話番号<span class="required">必須</span></div>
+    <input type="tel" id="phone" placeholder="例）090-1234-5678" oninput="saveInput('phone')" inputmode="tel"/>
+
+    <!-- ③ 施術履歴 -->
+    <div class="label">③ メイクアップタトゥー（アートメイク）の施術履歴はございますか？<span class="required">必須</span></div>
+    <div class="choices hist-buttons">
+      <button type="button" onclick="toggleSingle('hist-buttons', this)">はい</button>
+      <button type="button" onclick="toggleSingle('hist-buttons', this)">いいえ</button>
+    </div>
+
+    <!-- ④ メニュー -->
+    <div class="label">④ メニューをお選びください<span class="required">必須</span></div>
+    <div class="choices menu-buttons">
+      <button type="button" onclick="toggleSingle('menu-buttons', this)">眉毛タトゥー</button>
+      <button type="button" onclick="toggleSingle('menu-buttons', this)">リップタトゥー</button>
+    </div>
+
+    <!-- ⑤ 希望日時（第1〜第3） -->
+    <div class="label">⑤ 希望日時</div>
+    <div class="subtle">時間は <strong>午前(9:30〜12:00)</strong> / <strong>午後(12:30〜15:00)</strong> の2択です。</div>
+
+    <!-- 第1希望（必須） -->
+    <div class="dt-block">
+      <div class="dt-title">第1希望（必須）</div>
+      <input type="date" id="date1" aria-label="第1希望の日付">
+      <div class="time-buttons time1-buttons">
+        <button type="button" onclick="toggleSingle('time1-buttons', this)">午前(9:30〜12:00)</button>
+        <button type="button" onclick="toggleSingle('time1-buttons', this)">午後(12:30〜15:00)</button>
+      </div>
+    </div>
+
+    <!-- 第2希望（任意） -->
+    <div class="dt-block">
+      <div class="dt-title">第2希望（任意）</div>
+      <input type="date" id="date2" aria-label="第2希望の日付">
+      <div class="time-buttons time2-buttons">
+        <button type="button" onclick="toggleSingle('time2-buttons', this)">午前(9:30〜12:00)</button>
+        <button type="button" onclick="toggleSingle('time2-buttons', this)">午後(12:30〜15:00)</button>
+      </div>
+    </div>
+
+    <!-- 第3希望（任意） -->
+    <div class="dt-block">
+      <div class="dt-title">第3希望（任意）</div>
+      <input type="date" id="date3" aria-label="第3希望の日付">
+      <div class="time-buttons time3-buttons">
+        <button type="button" onclick="toggleSingle('time3-buttons', this)">午前(9:30〜12:00)</button>
+        <button type="button" onclick="toggleSingle('time3-buttons', this)">午後(12:30〜15:00)</button>
+      </div>
+    </div>
+
+    <!-- メッセージ（任意） -->
+    <div class="label">メッセージ（任意）</div>
+    <textarea id="message" placeholder="ご質問や伝達事項があればご記入ください。"></textarea>
+
+    <button class="submit-button" id="section-message" onclick="submitForm()">予約を行う</button>
+  </div>
+
+  <!-- LIFF -->
+  <script src="https://static.line-scdn.net/liff/edge/2.1/sdk.js"></script>
+  <script>
+    // ★必要なら差し替え
+    document.addEventListener('DOMContentLoaded', () => {
+      liff.init({ liffId: '2006896977-1oJmD3Xx' })
+        .then(() => console.log('LIFF初期化成功'))
+        .catch(err => console.log('LIFF初期化失敗', err));
+
+      // 前回入力復元
+      const savedName = localStorage.getItem('name');
+      const savedPhone = localStorage.getItem('phone');
+      if(savedName) document.getElementById('name').value = savedName;
+      if(savedPhone) document.getElementById('phone').value = savedPhone;
+    });
+
+    // 入力保持
+    function saveInput(id){ localStorage.setItem(id, document.getElementById(id).value); }
+
+    // 単一選択（再タップで解除）
+    function toggleSingle(groupClass, el){
+      const btns = document.querySelectorAll(`.${groupClass} button`);
+      if(el.classList.contains('active')){
+        el.classList.remove('active');
+      }else{
+        btns.forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+      }
+    }
+    function getSelectedText(groupClass){
+      const active = document.querySelector(`.${groupClass} button.active`);
+      return active ? active.textContent.trim() : '';
+    }
+
+    // 日付整形（時刻はボタン文言で表現）
+    function formatDate(d){
+      if(!d) return '';
+      const dt = new Date(d);
+      const y = dt.getFullYear();
+      const m = ('0'+(dt.getMonth()+1)).slice(-2);
+      const dd = ('0'+dt.getDate()).slice(-2);
+      return `${y}年${m}月${dd}日`;
+    }
+
+    // バリデーション
+    function validate(){
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if(!name){ alert('お名前を入力してください。'); return false; }
+      if(!phone){ alert('お電話番号を入力してください。'); return false; }
+
+      const hist = getSelectedText('hist-buttons');
+      if(!hist){ alert('施術履歴の有無をご選択ください。'); return false; }
+
+      const menu = getSelectedText('menu-buttons');
+      if(!menu){ alert('メニューをご選択ください。'); return false; }
+
+      const d1 = document.getElementById('date1').value;
+      const t1 = getSelectedText('time1-buttons');
+      if(!d1 || !t1){ alert('第1希望は日付と時間の両方が必須です。'); return false; }
+
+      const d2 = document.getElementById('date2').value;
+      const t2 = getSelectedText('time2-buttons');
+      if((d2 && !t2) || (!d2 && t2)){ alert('第2希望は日付と時間をセットで入力してください。'); return false; }
+
+      const d3 = document.getElementById('date3').value;
+      const t3 = getSelectedText('time3-buttons');
+      if((d3 && !t3) || (!d3 && t3)){ alert('第3希望は日付と時間をセットで入力してください。'); return false; }
+
+      return true;
+    }
+
+    // 送信
+    async function submitForm(){
+      if(!validate()) return;
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const hist = getSelectedText('hist-buttons');
+      const menu = getSelectedText('menu-buttons');
+
+      const d1 = document.getElementById('date1').value; const t1 = getSelectedText('time1-buttons');
+      const d2 = document.getElementById('date2').value; const t2 = getSelectedText('time2-buttons');
+      const d3 = document.getElementById('date3').value; const t3 = getSelectedText('time3-buttons');
+
+      const lines = [];
+      lines.push(`・第1希望：${formatDate(d1)} ${t1}`);
+      if(d2 && t2) lines.push(`・第2希望：${formatDate(d2)} ${t2}`);
+      if(d3 && t3) lines.push(`・第3希望：${formatDate(d3)} ${t3}`);
+
+      const message = document.getElementById('message').value.trim();
+
+      const text =
+`【予約フォーム】
+お名前：${name}
+
+お電話番号：${phone}
+
+施術履歴の有無：${hist}
+
+メニュー：${menu}
+
+【希望日時】
+${lines.join('\n')}
+
+メッセージ：${message || '（なし）'}`;
+
+      try{
+        await liff.sendMessages([{ type:'text', text }]);
+        alert('送信しました。担当者からの返信をお待ちください。');
+        liff.closeWindow();
+      }catch(e){
+        console.error(e);
+        alert('送信に失敗しました。通信状態をご確認のうえ再度お試しください。');
+      }
+    }
+  </script>
+</body>
+</html>
